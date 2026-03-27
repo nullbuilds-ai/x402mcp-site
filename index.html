@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x402-mcp — Give Claude a wallet</title>
+  <meta name="description" content="The first MCP server for the x402 payment protocol. Discover 13,000+ live paid APIs, inspect costs, and pay them — all from Claude. No private key on your machine." />
+  <meta property="og:title" content="x402-mcp" />
+  <meta property="og:description" content="Give Claude a wallet. The first MCP for the x402 payment protocol." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #22c55e;
+      --accent-dim: #16a34a;
+      --bg: #09090b;
+      --bg-card: #18181b;
+      --border: #27272a;
+      --text: #fafafa;
+      --text-muted: #71717a;
+    }
+
+    html { font-size: 16px; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--accent); }
+    code { font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace; }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    nav .inner {
+      max-width: 680px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    nav .logo { font-size: 14px; font-weight: 700; }
+    nav .logo span { color: var(--accent); }
+    nav .links { display: flex; gap: 20px; font-size: 12px; color: var(--text-muted); }
+    nav .links a:hover { color: var(--accent); transition: color 0.15s; }
+
+    /* Hero */
+    .hero { padding: 80px 0 72px; }
+    .hero .badge {
+      display: inline-flex; align-items: center; gap-6px;
+      font-size: 11px; font-family: monospace; color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 4px;
+      padding: 3px 8px; margin-bottom: 24px; opacity: 0.8;
+    }
+    .hero h1 {
+      font-size: 40px; font-weight: 800; letter-spacing: -0.03em;
+      line-height: 1.15; margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      font-size: 16px; color: var(--text-muted); line-height: 1.7;
+      max-width: 520px; margin-bottom: 32px;
+    }
+    .hero .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 48px; }
+    .btn-primary {
+      background: var(--accent); color: var(--bg);
+      font-size: 13px; font-weight: 600; border-radius: 6px;
+      padding: 9px 18px; transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--accent-dim); color: var(--bg); }
+    .btn-ghost {
+      border: 1px solid var(--border); color: var(--text-muted);
+      font-size: 13px; border-radius: 6px; padding: 9px 18px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .stats {
+      display: flex; gap: 32px; flex-wrap: wrap;
+      padding-top: 32px; border-top: 1px solid var(--border);
+    }
+    .stat .num {
+      font-size: 22px; font-weight: 700; font-family: monospace;
+      color: var(--text); letter-spacing: -0.02em;
+    }
+    .stat .label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Section */
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: 24px;
+    }
+
+    /* How it works */
+    .steps { display: flex; flex-direction: column; gap: 0; }
+    .step {
+      display: flex; gap: 20px; padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .step:last-child { border-bottom: none; }
+    .step-num {
+      font-family: monospace; font-size: 11px; color: var(--accent);
+      opacity: 0.6; min-width: 24px; padding-top: 2px;
+    }
+    .step-body {}
+    .step-body strong { font-size: 14px; display: block; margin-bottom: 4px; }
+    .step-body p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .step-body code {
+      font-size: 12px; color: var(--accent);
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 4px; padding: 1px 6px; margin-top: 6px; display: inline-block;
+    }
+
+    /* Tools */
+    .tools { display: flex; flex-direction: column; gap: 12px; }
+    .tool {
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px 20px; background: var(--bg-card);
+    }
+    .tool-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
+    .tool-name { font-family: monospace; font-size: 13px; font-weight: 700; color: var(--accent); }
+    .tool-badge {
+      font-size: 10px; color: var(--text-muted); border: 1px solid var(--border);
+      border-radius: 4px; padding: 2px 7px; margin-left: 12px; flex-shrink: 0;
+    }
+    .tool-badge.paid { color: var(--accent); border-color: var(--accent); opacity: 0.7; }
+    .tool-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 10px; }
+    .tool-params { display: flex; flex-direction: column; gap: 5px; }
+    .param { display: flex; gap: 10px; font-size: 11px; }
+    .param-name { font-family: monospace; color: var(--text); min-width: 148px; flex-shrink: 0; }
+    .param-type { font-family: monospace; color: var(--text-muted); min-width: 60px; flex-shrink: 0; }
+    .param-desc { color: var(--text-muted); }
+    .param-desc .opt { opacity: 0.5; }
+
+    /* Example */
+    .example { display: flex; flex-direction: column; gap: 24px; }
+    .ex-step {}
+    .ex-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+    .code-input {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 6px; padding: 10px 14px;
+      font-family: monospace; font-size: 12px; color: var(--accent);
+      overflow-x: auto; white-space: pre;
+    }
+    .code-output {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 10px 14px; margin-top: 6px;
+      font-family: monospace; font-size: 12px; color: var(--text-muted);
+      overflow-x: auto; white-space: pre; line-height: 1.7;
+    }
+
+    /* Install */
+    .install-block {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px 20px; margin-bottom: 12px;
+      font-family: monospace; font-size: 12px; color: var(--text-muted);
+      overflow-x: auto; white-space: pre; line-height: 1.8;
+    }
+    .install-note { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+    .install-note code { color: var(--accent); font-size: 11px; }
+    .install-note a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; opacity: 0.7; }
+    .install-note a:hover { color: var(--accent); opacity: 1; }
+
+    /* Roadmap */
+    .roadmap { display: flex; flex-direction: column; gap: 12px; }
+    .roadmap-item { display: flex; align-items: baseline; gap: 12px; font-size: 14px; }
+    .roadmap-v { font-family: monospace; font-size: 12px; min-width: 48px; color: var(--text-muted); }
+    .roadmap-v.done { color: var(--accent); }
+    .roadmap-desc { color: var(--text-muted); }
+    .roadmap-desc code { font-size: 12px; color: var(--text); background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+    }
+    footer .inner {
+      max-width: 680px; margin: 0 auto; padding: 0 24px;
+      display: flex; gap: 24px; font-size: 12px; color: var(--text-muted);
+    }
+    footer a:hover { color: var(--accent); transition: color 0.15s; }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 28px; }
+      .stats { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <div class="logo"><span>x402</span>-mcp</div>
+    <div class="links">
+      <a href="https://www.npmjs.com/package/@nullbuilds/x402-mcp" target="_blank" rel="noopener">npm</a>
+      <a href="https://github.com/nullbuilds-ai/x402-mcp" target="_blank" rel="noopener">github</a>
+      <a href="https://x402.org" target="_blank" rel="noopener">x402.org</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="badge">v0.2.0 &nbsp;·&nbsp; live</div>
+    <h1>Give Claude<br /><span>a wallet.</span></h1>
+    <p>
+      The first MCP server for the x402 payment protocol.
+      Discover 13,000+ live paid APIs, inspect costs, and pay them — all from Claude.
+      No private key on your machine.
+    </p>
+    <div class="actions">
+      <a class="btn-primary" href="#install">Get started</a>
+      <a class="btn-ghost" href="https://github.com/nullbuilds-ai/x402-mcp" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="num">13,334+</div>
+        <div class="label">live APIs in Bazaar</div>
+      </div>
+      <div class="stat">
+        <div class="num">5</div>
+        <div class="label">MCP tools</div>
+      </div>
+      <div class="stat">
+        <div class="num">$0.01</div>
+        <div class="label">typical API call</div>
+      </div>
+      <div class="stat">
+        <div class="num">0</div>
+        <div class="label">private keys exposed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <section>
+    <div class="section-label">How it works</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <strong>Claude finds what it needs</strong>
+          <p>Browse Coinbase's Bazaar catalog of 13,000+ x402-enabled APIs. Filter by keyword, network, or price. Every service is live and pay-per-call.</p>
+          <code>discover_paid_services({ query: "twitter intelligence", network: "base" })</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <strong>Check the price before paying</strong>
+          <p>Probe any x402 URL live and get a full cost breakdown — network, USDC amount, recipient address. No payment is made at this step.</p>
+          <code>estimate_payment({ resource_url: "https://..." })</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <strong>Pay and call in one shot</strong>
+          <p>Claude pays via your CDP Server Wallet and gets the real API response back. Signing happens in Coinbase's TEE — the private key never touches your machine. Set a cost cap so nothing runs away.</p>
+          <code>make_x402_request({ resource_url: "https://...", max_cost_usdc: 0.05 })</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section id="install">
+    <div class="section-label">Install</div>
+    <div class="install-block">{
+  "mcpServers": {
+    "x402": {
+      "command": "npx",
+      "args": ["@nullbuilds/x402-mcp"],
+      "env": {
+        "CDP_API_KEY_ID": "your-key-id",
+        "CDP_API_KEY_SECRET": "your-key-secret",
+        "CDP_WALLET_SECRET": "your-wallet-secret"
+      }
+    }
+  }
+}</div>
+    <p class="install-note">
+      CDP credentials enable <code>make_x402_request</code>. All four discovery tools work without them.
+      Get credentials at <a href="https://portal.cdp.coinbase.com" target="_blank" rel="noopener">portal.cdp.coinbase.com</a>.
+    </p>
+  </section>
+
+  <!-- Tools -->
+  <section>
+    <div class="section-label">Tools</div>
+    <div class="tools">
+
+      <div class="tool">
+        <div class="tool-header">
+          <code class="tool-name">discover_paid_services</code>
+          <span class="tool-badge">read-only</span>
+        </div>
+        <p class="tool-desc">Browse the Bazaar catalog of x402-enabled APIs. Returns services with cost, network, and endpoint URL.</p>
+        <div class="tool-params">
+          <div class="param"><span class="param-name">query</span><span class="param-type">string</span><span class="param-desc">Search by name or description <span class="opt">(optional)</span></span></div>
+          <div class="param"><span class="param-name">network</span><span class="param-type">string</span><span class="param-desc">Filter by network: base, solana, ethereum <span class="opt">(optional)</span></span></div>
+          <div class="param"><span class="param-name">limit</span><span class="param-type">number</span><span class="param-desc">Results to return (max 100, default 20) <span class="opt">(optional)</span></span></div>
+          <div class="param"><span class="param-name">offset</span><span class="param-type">number</span><span class="param-desc">Pagination offset <span class="opt">(optional)</span></span></div>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="tool-header">
+          <code class="tool-name">get_service_details</code>
+          <span class="tool-badge">read-only</span>
+        </div>
+        <p class="tool-desc">Get full payment requirements for a specific resource URL — all options, networks, and pricing.</p>
+        <div class="tool-params">
+          <div class="param"><span class="param-name">resource_url</span><span class="param-type">string</span><span class="param-desc">Exact URL of the x402 resource</span></div>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="tool-header">
+          <code class="tool-name">estimate_payment</code>
+          <span class="tool-badge">read-only</span>
+        </div>
+        <p class="tool-desc">Probe a URL live and return its x402 payment requirements. No payment is made.</p>
+        <div class="tool-params">
+          <div class="param"><span class="param-name">resource_url</span><span class="param-type">string</span><span class="param-desc">URL to probe</span></div>
+          <div class="param"><span class="param-name">method</span><span class="param-type">GET|POST</span><span class="param-desc">HTTP method (default GET) <span class="opt">(optional)</span></span></div>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="tool-header">
+          <code class="tool-name">check_wallet_balance</code>
+          <span class="tool-badge">read-only</span>
+        </div>
+        <p class="tool-desc">Check the USDC balance of any wallet address on Base. Read-only — no private key required.</p>
+        <div class="tool-params">
+          <div class="param"><span class="param-name">wallet_address</span><span class="param-type">string</span><span class="param-desc">0x address or ENS name</span></div>
+        </div>
+      </div>
+
+      <div class="tool">
+        <div class="tool-header">
+          <code class="tool-name">make_x402_request</code>
+          <span class="tool-badge paid">requires CDP</span>
+        </div>
+        <p class="tool-desc">Pay and call an x402-enabled API using your CDP wallet. Handles payment automatically. Returns the actual API response.</p>
+        <div class="tool-params">
+          <div class="param"><span class="param-name">resource_url</span><span class="param-type">string</span><span class="param-desc">URL of the x402 API to call</span></div>
+          <div class="param"><span class="param-name">method</span><span class="param-type">GET|POST</span><span class="param-desc">HTTP method (default GET) <span class="opt">(optional)</span></span></div>
+          <div class="param"><span class="param-name">body</span><span class="param-type">string</span><span class="param-desc">JSON body for POST requests <span class="opt">(optional)</span></span></div>
+          <div class="param"><span class="param-name">max_cost_usdc</span><span class="param-type">number</span><span class="param-desc">Max USDC to spend (default 1.0). Aborts if over limit. <span class="opt">(optional)</span></span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Example -->
+  <section>
+    <div class="section-label">Example</div>
+    <div class="example">
+      <div class="ex-step">
+        <div class="ex-label">Find Twitter intelligence services:</div>
+        <div class="code-input">discover_paid_services({ query: "twitter", network: "base" })</div>
+        <div class="code-output">Found 3 service(s):
+
+- mesh.heurist.xyz (Base, 0.01 USDC)
+  URL: https://mesh.heurist.xyz/x402/agents/ElfaTwitterIntelligenceAgent/search_mentions
+  Search for mentions of specific tokens or topics on Twitter.
+
+- mesh.heurist.xyz (Base, 0.05 USDC)
+  URL: https://mesh.heurist.xyz/x402/agents/ElfaTwitterIntelligenceAgent/get_smart_mentions
+  Get smart mentions with engagement metrics and sentiment analysis.</div>
+      </div>
+      <div class="ex-step">
+        <div class="ex-label">Check what it costs before paying:</div>
+        <div class="code-input">estimate_payment({ resource_url: "https://mesh.heurist.xyz/x402/agents/ElfaTwitterIntelligenceAgent/search_mentions" })</div>
+        <div class="code-output">Payment estimate for: https://mesh.heurist.xyz/...
+Payment options (1):
+
+### Option 1
+- Cost: 0.01 USDC on Base
+- Recipient: 0x3b5...
+- Timeout: 30s
+
+No payment was made. This is an estimate only.</div>
+      </div>
+      <div class="ex-step">
+        <div class="ex-label">Pay and call:</div>
+        <div class="code-input">make_x402_request({ resource_url: "https://mesh.heurist.xyz/x402/agents/ElfaTwitterIntelligenceAgent/search_mentions", max_cost_usdc: 0.05 })</div>
+        <div class="code-output">Success. Paid 0.010000 USDC from 0x7f3a...
+
+{
+  "mentions": [
+    { "text": "...", "author": "...", "engagement": 1240 },
+    ...
+  ]
+}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap -->
+  <section>
+    <div class="section-label">Roadmap</div>
+    <div class="roadmap">
+      <div class="roadmap-item">
+        <span class="roadmap-v done">v0.1 ✓</span>
+        <span class="roadmap-desc">Discovery, estimation, balance check</span>
+      </div>
+      <div class="roadmap-item">
+        <span class="roadmap-v done">v0.2 ✓</span>
+        <span class="roadmap-desc"><code>make_x402_request</code> — pay and call via CDP Server Wallets</span>
+      </div>
+      <div class="roadmap-item">
+        <span class="roadmap-v">v0.3</span>
+        <span class="roadmap-desc">Payment history, spending limits, multi-chain</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="inner">
+    <a href="https://nullbuilds.vercel.app" target="_blank" rel="noopener">nullbuilds</a>
+    <a href="https://www.npmjs.com/package/@nullbuilds/x402-mcp" target="_blank" rel="noopener">npm</a>
+    <a href="https://github.com/nullbuilds-ai/x402-mcp" target="_blank" rel="noopener">github</a>
+    <a href="https://x402.org" target="_blank" rel="noopener">x402.org</a>
+  </div>
+</footer>
+
+</body>
+</html>
